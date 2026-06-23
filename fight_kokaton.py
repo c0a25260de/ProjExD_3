@@ -56,6 +56,7 @@ class Bird:
         self.img = __class__.imgs[(+5, 0)]
         self.rct: pg.Rect = self.img.get_rect()
         self.rct.center = xy
+        
 
     def change_img(self, num: int, screen: pg.Surface):
         """
@@ -140,6 +141,20 @@ class Bomb:
         self.rct.move_ip(self.vx, self.vy)
         screen.blit(self.img, self.rct)
 
+class Score:
+    def __init__(self):
+        self.fonto = pg.font.Font(None,50)
+        self.color=(0,0,255)
+        self.value=0
+        self.img=self.fonto.render(f"Score:{self.value}",0,self.color)
+        self.rct=self.img.get_rect()
+        self.rct.center=(100,HEIGHT-50)
+
+    def update(self,screen):
+        self.img=self.fonto.render(f"Score:{self.value}",0,self.color)
+        screen.blit(self.img,self.rct)
+    
+
 
 def main():
     pg.display.set_caption("たたかえ！こうかとん")
@@ -153,9 +168,13 @@ def main():
     #     bombs.append(bomb)
     bombs=[Bomb((255,0,0),10) for _ in range(NUM_OF_BOMBS)]
 
+
     beam = None  # ゲーム初期化時にはビームは存在しない
     clock = pg.time.Clock()
     tmr = 0
+    score=Score()
+   
+
     while True:
         for event in pg.event.get():
             if event.type == pg.QUIT:
@@ -180,19 +199,24 @@ def main():
 
         for i ,bomb in enumerate(bombs):
             if beam is not None:
-                if beam.rct.collidedict(bomb.rct):
+                if beam.rct.colliderect(bomb.rct):
                      bird.change_img(6, screen)
                      pg.display.update()
                      beam=None
                      bombs[i]=None
+                     score.value+=1
         bombs=[bomb for bomb in bombs if bomb is not None]
+
+        
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
+        score.update(screen)
         if beam is not None:  # beamが出現していたら
             beam.update(screen)   
         for bomb in bombs:
             bomb.update(screen)
+
         
         pg.display.update()
         tmr += 1
