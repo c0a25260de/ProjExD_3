@@ -153,6 +153,21 @@ class Score:
     def update(self,screen):
         self.img=self.fonto.render(f"Score:{self.value}",0,self.color)
         screen.blit(self.img,self.rct)
+
+class Explosion:
+    def __init__(self, bomb: "Bomb"):
+        img = pg.image.load("fig/explosion.gif")
+        self.imgs = [img, pg.transform.flip(img,True,True)]
+        self.rct = self.imgs[0].get_rect()
+        self.rct.center = bomb.rct.center
+        self.life = 10
+
+
+    def update(self,screen):
+        self.life-=1
+        screen.blit(self.imgs[self.life%2],self.rct)
+        
+        
     
 
 
@@ -173,6 +188,7 @@ def main():
     clock = pg.time.Clock()
     tmr = 0
     score=Score()
+    explosions=[]
    
 
     while True:
@@ -205,6 +221,7 @@ def main():
                      beam=None
                      bombs[i]=None
                      score.value+=1
+                     explosions.append(Explosion(bomb))
         bombs=[bomb for bomb in bombs if bomb is not None]
 
         
@@ -212,6 +229,11 @@ def main():
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
         score.update(screen)
+        for explosion in explosions[:]:
+            explosion.update(screen)
+            if explosion.life <= 0:
+                explosions.remove(explosion)
+
         if beam is not None:  # beamが出現していたら
             beam.update(screen)   
         for bomb in bombs:
