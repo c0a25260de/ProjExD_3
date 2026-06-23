@@ -166,6 +166,10 @@ class Explosion:
     def update(self,screen):
         self.life-=1
         screen.blit(self.imgs[self.life%2],self.rct)
+
+        """
+        lifeを2で割った余りのindexで、画像を交互に切り替えできます（aiに聞きました
+        """
         
         
     
