@@ -168,16 +168,21 @@ def main():
                 return
         
 
-        if beam is not None:
-            if bomb is not None:
+        if bomb is not None:
+            if beam is not None:
                 if beam.rct.collidedict(bomb.rct):
-                    beam=None
-                    bomb=None
+                     bird.change_img(6, screen)
+                     pg.display.update()
+                     beam=None
+                     bomb=None
 
         key_lst = pg.key.get_pressed()
         bird.update(key_lst, screen)
-        beam.update(screen)   
-        bomb.update(screen)
+        if beam is not None:  # beamが出現していたら
+            beam.update(screen)   
+        if bomb is not None:
+            bomb.update(screen)
+        
         pg.display.update()
         tmr += 1
         clock.tick(50)
